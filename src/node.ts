@@ -12,13 +12,14 @@ const ROOT_FILES = [
 	'vite.config.js',
 	'svelte.config.ts',
 	'svelte.config.js',
+	'tsconfig.json',
 	'package.json',
 	'pnpm-lock.yaml'
 ];
 
 /**
  * The build's identity: a deterministic digest over everything that feeds it — every file under `src/` and
- * `static/`, plus the config and lockfile at the app root — relative paths and contents, sorted and hashed.
+ * `static/`, plus the config, tsconfig and lockfile at the app root — relative paths and contents, sorted and hashed.
  *
  * It is used as SvelteKit's `version.name`, and SvelteKit writes it to `_app/version.json` for the client to
  * poll: a page still open on the old build sees the new version and reloads itself, which is what recovers

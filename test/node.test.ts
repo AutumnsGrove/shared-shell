@@ -44,12 +44,18 @@ describe('the build revision', () => {
 		assert.notEqual(buildRevision(a), buildRevision(b));
 	});
 
-	it('turns over when app.html, a static file or the config changes', () => {
-		const base = { 'src/app.html': 'x', 'static/favicon.svg': 'one', 'vite.config.ts': 'a' };
+	it('turns over when app.html, a static file, the config or the tsconfig changes', () => {
+		const base = {
+			'src/app.html': 'x',
+			'static/favicon.svg': 'one',
+			'vite.config.ts': 'a',
+			'tsconfig.json': '{}'
+		};
 		const baseRev = buildRevision(webRoot(base));
 		assert.notEqual(buildRevision(webRoot({ ...base, 'src/app.html': 'y' })), baseRev);
 		assert.notEqual(buildRevision(webRoot({ ...base, 'static/favicon.svg': 'two' })), baseRev);
 		assert.notEqual(buildRevision(webRoot({ ...base, 'vite.config.ts': 'b' })), baseRev);
+		assert.notEqual(buildRevision(webRoot({ ...base, 'tsconfig.json': '{"a":1}' })), baseRev);
 	});
 
 	it('turns over when a file is added or removed, in a nested directory too', () => {

@@ -85,7 +85,7 @@ export default defineConfig({
 });
 ```
 
-`buildRevision` digests every file under `src/` and `static/` plus the config and lockfile at the app root, so
+`buildRevision` digests every file under `src/` and `static/` plus the config, tsconfig and lockfile at the app root, so
 it moves on a source-only change too. Do not narrow it to the shell files: SvelteKit writes `version.name` to
 `_app/version.json` and its client compares that to recover from a renamed chunk, so a source-only release
 would report the old app version (Sepia#113 review).
@@ -110,7 +110,7 @@ describe('the shell cache', () => {
 | Entry | For | What it gives you |
 |---|---|---|
 | `@autumnsgrove/shell` | the worker and tests | `route`, `precachePaths`, `buildKey`, `cacheName`, `staleCaches`, `fallbackCaches`, `isDataPath`, `absolutePaths`, `shellSetup`, `shellWorker`, the types |
-| `@autumnsgrove/shell/node` | `vite.config.ts` only | `buildRevision(webRoot)` — the deterministic digest over `src/`, `static/`, and the config and lockfile at the root |
+| `@autumnsgrove/shell/node` | `vite.config.ts` only | `buildRevision(webRoot)` — the deterministic digest over `src/`, `static/`, and the config, tsconfig and lockfile at the root |
 | `@autumnsgrove/shell/conformance` | the app's tests | `shellConformance(policy)` — the house rule as cases |
 
 `/node` is a separate entry because it imports `node:fs`; the worker bundle never sees it.
