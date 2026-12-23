@@ -35,16 +35,16 @@ privacy decision that has to be visible next to the app it protects.
 
 ```ts
 // src/lib/shell.ts
-import { shellConformance } from '@autumnsgrove/shell/conformance';
 import type { Policy } from '@autumnsgrove/shell';
 
 export const policy: Policy = {
 	cachePrefix: 'harbor-shell-',
 	dataPaths: ['/api', '/healthz'] // the paths that are always data, never a cache
 };
-
-export const conformance = shellConformance(policy);
 ```
+
+Keep the conformance kit import out of that file: the worker entry imports the policy, so the kit would end up
+bundled into `service-worker.js`. Build the cases in the test file instead.
 
 **Its worker entry** — the kit-specific imports and one call.
 
@@ -92,10 +92,11 @@ under `node:test` (Glimmer) and `vitest` (everyone else):
 
 ```ts
 import { describe, it } from 'node:test';
-import { conformance } from './shell.ts';
+import { shellConformance } from '@autumnsgrove/shell/conformance';
+import { policy } from './shell.ts';
 
 describe('the shell cache', () => {
-	for (const { name, fn } of conformance) it(name, fn);
+	for (const { name, fn } of shellConformance(policy)) it(name, fn);
 });
 ```
 

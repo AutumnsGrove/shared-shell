@@ -27,6 +27,9 @@ a lockfile bump there, not automatically.
 - **Ink is allowed to differ.** It keeps its own wiring for the revalidate-and-banner flow and takes the shared
   policy, helpers and digest.
 - **The data-path list and the cache prefix stay in the app**, and the conformance kit holds the app to them.
+- **The conformance kit is never imported from a module the worker imports.** The kit is test code; a policy
+  module that re-exported it would bundle the whole kit into `service-worker.js` (Polaris did, and it doubled
+  the worker's size).
 - **`ignoreVary: true` on every cache read.** All the Go servers set `Vary: Accept-Encoding` on the shell, and a
   string-keyed `cache.match` misses without it.
 - **No options matrix.** One worker, one cache per build, no data caching, no offline reads. If a knob like
