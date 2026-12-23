@@ -22,8 +22,10 @@ a lockfile bump there, not automatically.
   `AutumnsGrove/go-imap`, and `Glimmer/packages/readalong` for the `github:` install style.
 - **Ships compiled JS + `.d.ts`, not TS source.** Node refuses type stripping under `node_modules`, and Glimmer
   runs `node --test`. Source stays TS; `rewriteRelativeImportExtensions` rewrites `.ts` imports on emit.
-- **`/node` is a separate entry** so `node:fs` (the shell digest for `vite.config.ts`) never enters a worker
-  bundle.
+- **`/node` is a separate entry** so `node:fs` (the build digest for `vite.config.ts`) never enters a worker
+  bundle. `buildRevision` digests `src/`, `static/` and the root config — not only the shell files, because
+  SvelteKit writes `version.name` to `_app/version.json` and its client uses that to recover from renamed
+  chunks; a shell-only digest leaves source-only releases reporting the old version (Sepia#113 review).
 - **Ink is allowed to differ.** It keeps its own wiring for the revalidate-and-banner flow and takes the shared
   policy, helpers and digest.
 - **The data-path list and the cache prefix stay in the app**, and the conformance kit holds the app to them.

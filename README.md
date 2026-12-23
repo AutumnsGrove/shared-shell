@@ -71,19 +71,24 @@ import { policy } from '../lib/shell';
 shellWorker({ ...policy, version, immutable: build, assets: files });
 ```
 
-**Its build digest**, so a release that only touches `app.html` or `static/` still turns the cache over (the
-hashed assets rename themselves; these files do not):
+**Its build digest**, so the cache and SvelteKit's `_app/version.json` both turn over on any change that
+ships — the hashed assets rename themselves, but `app.html` and `static/` keep their paths forever:
 
 ```ts
 // vite.config.ts
-import { shellRevision } from '@autumnsgrove/shell/node';
+import { buildRevision } from '@autumnsgrove/shell/node';
 
 const webRoot = fileURLToPath(new URL('.', import.meta.url));
 
 export default defineConfig({
-	plugins: [sveltekit({ version: { name: shellRevision(webRoot) } })]
+	plugins: [sveltekit({ version: { name: buildRevision(webRoot) } })]
 });
 ```
+
+`buildRevision` digests every file under `src/` and `static/` plus the config and lockfile at the app root, so
+it moves on a source-only change too. Do not narrow it to the shell files: SvelteKit writes `version.name` to
+`_app/version.json` and its client compares that to recover from a renamed chunk, so a source-only release
+would report the old app version (Sepia#113 review).
 
 For kit 2, where `$service-worker`'s `version` is pinned to that same digest, pass it straight through.
 
@@ -105,7 +110,7 @@ describe('the shell cache', () => {
 | Entry | For | What it gives you |
 |---|---|---|
 | `@autumnsgrove/shell` | the worker and tests | `route`, `precachePaths`, `buildKey`, `cacheName`, `staleCaches`, `fallbackCaches`, `isDataPath`, `absolutePaths`, `shellSetup`, `shellWorker`, the types |
-| `@autumnsgrove/shell/node` | `vite.config.ts` only | `shellRevision(webRoot)` — the content digest over `src/app.html` and `static/` |
+| `@autumnsgrove/shell/node` | `vite.config.ts` only | `buildRevision(webRoot)` — the deterministic digest over `src/`, `static/`, and the config and lockfile at the root |
 | `@autumnsgrove/shell/conformance` | the app's tests | `shellConformance(policy)` — the house rule as cases |
 
 `/node` is a separate entry because it imports `node:fs`; the worker bundle never sees it.

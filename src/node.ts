@@ -6,31 +6,40 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
+/** Files at the app root that change the build. `pnpm-lock.yaml` is hashed when it is there. */
+const ROOT_FILES = [
+	'vite.config.ts',
+	'vite.config.js',
+	'svelte.config.ts',
+	'svelte.config.js',
+	'package.json',
+	'pnpm-lock.yaml'
+];
+
 /**
- * The shell cache's identity, and SvelteKit's own version stamp: a digest over `src/app.html` and every file
- * in `static/`, relative paths and contents, sorted and hashed.
+ * The build's identity: a deterministic digest over everything that feeds it — every file under `src/` and
+ * `static/`, plus the config and lockfile at the app root — relative paths and contents, sorted and hashed.
  *
- * The hashed assets under `_app/immutable/` rename themselves when their contents change, but the shell
- * (index.html, built from `src/app.html`) and everything in `static/` keep the same path forever — so their
- * *contents* have to go into the version, or a release that only touches those ships a byte-identical
- * service-worker and an installed app never updates its cache. Deterministic: same source, same digest.
+ * It is used as SvelteKit's `version.name`, and SvelteKit writes it to `_app/version.json` for the client to
+ * poll: a page still open on the old build sees the new version and reloads itself, which is what recovers
+ * from a hashed chunk the new build renamed. So the digest has to move on **any** change that ships, not only
+ * a change to `app.html` or `static/` — a key over the shell files alone leaves a source-only release reporting
+ * the old app version (Sepia#113 review).
  *
- * Use it for SvelteKit's `version.name`:
+ * Deterministic: same source, same digest. Use it as `version.name`:
  *
  * ```ts
- * sveltekit({ version: { name: shellRevision(webRoot) } });
+ * sveltekit({ version: { name: buildRevision(webRoot) } });
  * ```
  */
-export function shellRevision(
-	webRoot: string,
-	options: { appHtml?: string; staticDir?: string } = {}
-): string {
-	const appHtml = join(webRoot, options.appHtml ?? 'src/app.html');
-	const staticDir = join(webRoot, options.staticDir ?? 'static');
+export function buildRevision(webRoot: string): string {
 	const files: string[] = [];
-
-	if (exists(appHtml)) files.push(appHtml);
-	walk(staticDir, files);
+	walk(join(webRoot, 'src'), files);
+	walk(join(webRoot, 'static'), files);
+	for (const name of ROOT_FILES) {
+		const path = join(webRoot, name);
+		if (isFile(path)) files.push(path);
+	}
 
 	const hash = createHash('sha256');
 	for (const file of files.map((file) => relative(webRoot, file)).sort()) {
@@ -40,7 +49,7 @@ export function shellRevision(
 	return hash.digest('hex').slice(0, 12);
 }
 
-function exists(path: string): boolean {
+function isFile(path: string): boolean {
 	try {
 		return statSync(path).isFile();
 	} catch {
