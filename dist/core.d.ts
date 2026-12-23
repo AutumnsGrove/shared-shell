@@ -49,7 +49,7 @@ export declare function precachePaths(...lists: readonly (readonly (string | {
     path: string;
 })[])[]): string[];
 /**
- * The cache key for a build: the app's content digest (see `shellRevision`) and the two build lists, hashed so
+ * The cache key for a build: the app's content digest (see `buildRevision`) and the two build lists, hashed so
  * the key turns over on any change at all — a renamed chunk, a renamed static file, or a digest that moved
  * because `app.html` or a static file changed without changing its path.
  *

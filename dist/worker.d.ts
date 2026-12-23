@@ -35,7 +35,7 @@ export interface ShellEnv {
 }
 /** What an app declares: its policy, its build's file lists, and the content digest of the build. */
 export interface ShellWorkerOptions extends Policy {
-    /** The build's content digest — `shellRevision(webRoot)` — or, for kit 2, `$service-worker`'s version. */
+    /** The build's content digest — `buildRevision(webRoot)` — or, for kit 2, `$service-worker`'s version. */
     readonly version: string;
     /** The content-hashed build files. */
     readonly immutable: readonly (string | {
