@@ -1,6 +1,6 @@
 {
   "name": "@autumnsgrove/shell",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "The house shell-caching service worker: policy, worker factory, build digest and conformance test-kit (homelab project-start 2.16).",
   "license": "MIT",
   "type": "module",

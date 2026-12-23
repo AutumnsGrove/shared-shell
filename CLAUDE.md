@@ -34,6 +34,9 @@ a lockfile bump there, not automatically.
   the worker's size).
 - **`ignoreVary: true` on every cache read.** All the Go servers set `Vary: Accept-Encoding` on the shell, and a
   string-keyed `cache.match` misses without it.
+- **A failed install leaves no cache behind.** `caches.open` makes an entry visible immediately and an empty
+  cache is legal, so a failed `addAll` deletes the cache it created (never one that already existed): otherwise
+  the next activation keeps the empty one as the newest previous build and drops the real one (ink#37 review).
 - **No options matrix.** One worker, one cache per build, no data caching, no offline reads. If a knob like
   stale-while-revalidate appears, the design has gone wrong.
 

@@ -183,12 +183,23 @@ describe('install', () => {
 		assert.equal(scope.skipped, true, 'a new build should skipWaiting');
 	});
 
-	it('fails the whole install when one file cannot be fetched, rather than half a shell', async () => {
+	it('fails the whole install when one file cannot be fetched, and leaves no cache behind', async () => {
 		const { network, caches, work, fire } = harness();
 		network.fail = true;
 		fire('install');
 		await assert.rejects(() => Promise.all(work), /503|precache/i);
-		assert.equal(caches.caches.get(SETUP.current)?.entries.size ?? 0, 0, 'nothing may be cached');
+		// An empty cache would be a legal CacheStorage entry, and the next activation would keep it as the newest
+		// previous build and drop the real one.
+		assert.equal(caches.caches.has(SETUP.current), false, 'the failed install must not leave a cache');
+	});
+
+	it('does not delete a complete cache of the same build when a reinstall fails', async () => {
+		const { network, caches, work, fire } = harness();
+		caches.seed(SETUP.current, { '/': 'the complete shell' });
+		network.fail = true;
+		fire('install');
+		await assert.rejects(() => Promise.all(work), /503|precache/i);
+		assert.ok(caches.caches.has(SETUP.current), 'an install that did not create the cache must not remove it');
 	});
 });
 

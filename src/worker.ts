@@ -92,10 +92,20 @@ export function shellWorker(options: ShellWorkerOptions, env: ShellEnv = default
 	scope.addEventListener('install', (event) => {
 		event.waitUntil(
 			(async () => {
+				// A failed install must leave no cache behind. `caches.open` makes the cache visible at once, and
+				// an empty cache is a legal entry in CacheStorage: the next activation would keep it as the newest
+				// previous build and drop the real one, which a page still open on that build needs for its
+				// hashed chunks (ink#37 review).
+				const existed = (await caches.keys()).includes(setup.current);
 				const cache = await caches.open(setup.current);
-				// addAll is atomic: if one file fails the install fails and the previous build stays in charge,
-				// rather than a half-cached shell painting a patchwork of two releases.
-				await cache.addAll(setup.precache);
+				try {
+					// addAll is atomic: if one file fails the install fails and the previous build stays in charge,
+					// rather than a half-cached shell painting a patchwork of two releases.
+					await cache.addAll(setup.precache);
+				} catch (error) {
+					if (!existed) await caches.delete(setup.current);
+					throw error;
+				}
 				// A new build takes over without waiting for every tab to close, so a release replaces the cache
 				// on the next load instead of leaving an installed app on the build before it (homelab trap 23).
 				await scope.skipWaiting();
