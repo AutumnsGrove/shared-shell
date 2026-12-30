@@ -10,6 +10,7 @@ pnpm install
 pnpm test     # node --test test/*.test.ts (node 26, type stripping on its own source)
 pnpm check    # tsc --noEmit
 pnpm build    # tsc -> dist/
+go test ./webpush
 ```
 
 `dist/` is **committed** and is what consumers install. Any change to `src/` must be followed by `pnpm build`
@@ -37,6 +38,9 @@ a lockfile bump there, not automatically.
 - **A failed install leaves no cache behind.** `caches.open` makes an entry visible immediately and an empty
   cache is legal, so a failed `addAll` deletes the cache it created (never one that already existed): otherwise
   the next activation keeps the empty one as the newest previous build and drops the real one (ink#37 review).
+- **Push is opt-in and separate** (`/push`, `/push-worker`, Go `webpush/`): an app that does not call it
+  gets the same worker as before. It caches nothing and stays standard library only, checked against the
+  RFC 8291 worked example.
 - **No options matrix.** One worker, one cache per build, no data caching, no offline reads. If a knob like
   stale-while-revalidate appears, the design has gone wrong.
 
