@@ -1,36 +1,44 @@
 {
-  "name": "@autumnsgrove/shell",
-  "version": "0.3.0",
-  "description": "The house shell-caching service worker: policy, worker factory, build digest and conformance test-kit (homelab project-start 2.16).",
-  "license": "MIT",
-  "type": "module",
-  "repository": "github:AutumnsGrove/shared-shell",
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "default": "./dist/index.js"
-    },
-    "./conformance": {
-      "types": "./dist/conformance.d.ts",
-      "default": "./dist/conformance.js"
-    },
-    "./node": {
-      "types": "./dist/node.d.ts",
-      "default": "./dist/node.js"
-    }
-  },
-  "files": [
-    "dist",
-    "README.md",
-    "LICENSE"
-  ],
-  "scripts": {
-    "build": "tsc",
-    "check": "tsc --noEmit",
-    "test": "node --test test/*.test.ts"
-  },
-  "devDependencies": {
-    "@types/node": "^26.6.12",
-    "typescript": "^6.0.3"
-  }
+	"name": "@autumnsgrove/shell",
+	"version": "0.4.0",
+	"description": "The house shell package: shell-caching service worker, Web Push, build digest and conformance test-kit (homelab project-start 2.16).",
+	"license": "MIT",
+	"type": "module",
+	"repository": "github:AutumnsGrove/shared-shell",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"default": "./dist/index.js"
+		},
+		"./conformance": {
+			"types": "./dist/conformance.d.ts",
+			"default": "./dist/conformance.js"
+		},
+		"./node": {
+			"types": "./dist/node.d.ts",
+			"default": "./dist/node.js"
+		},
+		"./push": {
+			"types": "./dist/push.d.ts",
+			"default": "./dist/push.js"
+		},
+		"./push-worker": {
+			"types": "./dist/push-worker.d.ts",
+			"default": "./dist/push-worker.js"
+		}
+	},
+	"files": [
+		"dist",
+		"README.md",
+		"LICENSE"
+	],
+	"scripts": {
+		"build": "tsc",
+		"check": "tsc --noEmit",
+		"test": "node --test test/*.test.ts"
+	},
+	"devDependencies": {
+		"@types/node": "^26.6.12",
+		"typescript": "^6.0.3"
+	}
 }
