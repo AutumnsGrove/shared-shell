@@ -6,6 +6,8 @@ written as code instead of prose, so the rule gets stronger in one repository ra
 
 Zero dependencies. MIT.
 
+It also carries Web Push for notifications, opt-in: see [Notifications](#notifications).
+
 ## What the rule is
 
 An installable app precaches **its own build** — the shell document at `/`, the hashed files under
@@ -105,11 +107,51 @@ describe('the shell cache', () => {
 });
 ```
 
+## Notifications
+
+Web Push works in an installed app on Android and on iPhone (iOS 16.4 or later, Home Screen only). An
+app that wants it adds four things.
+
+**Worker entry**, next to `shellWorker`:
+
+```ts
+import { pushWorker } from '@autumnsgrove/shell/push-worker';
+pushWorker({ fallbackTitle: 'Harbor' });
+```
+
+**Page.** Load the server's public key first, then call from a tap:
+
+```ts
+import { enablePush, pushState, disablePush } from '@autumnsgrove/shell/push';
+
+await pushState(); // 'unsupported' | 'install-first' | 'denied' | 'off' | 'on'
+const subscription = await enablePush(publicKey); // send this to your server
+const endpoint = await disablePush(); // tell your server to forget it
+```
+
+**Server** (Go, standard library only): `go get github.com/AutumnsGrove/shared-shell/webpush`.
+
+```go
+key, err := webpush.ParseKey(private) // from webpush.GenerateKey(), once per install, kept secret
+sender := &webpush.Sender{Key: key, Subject: "https://github.com/you/app"}
+err = sender.Send(ctx, sub, webpush.Message{Title: "Water the plants", URL: "/items/1"})
+if errors.Is(err, webpush.ErrGone) { /* delete the subscription */ }
+```
+
+Run `sub.Validate()` before storing what a client sends. The routes that store a subscription are data,
+so keep them under a path in your data list.
+
+**Know before you use it.** It adds outbound calls to the browser maker's push service (Apple, Google).
+The content is encrypted, but the service sees when you send. The server has to be running to send, and
+opening the app from a notification still needs the tailnet.
+
 ## Exports
 
 | Entry | For | What it gives you |
 |---|---|---|
 | `@autumnsgrove/shell` | the worker and tests | `route`, `precachePaths`, `buildKey`, `cacheName`, `staleCaches`, `fallbackCaches`, `isDataPath`, `absolutePaths`, `shellSetup`, `shellWorker`, the types |
+| `@autumnsgrove/shell/push` | the page | `pushState`, `enablePush`, `disablePush` |
+| `@autumnsgrove/shell/push-worker` | the worker entry | `pushWorker` |
 | `@autumnsgrove/shell/node` | `vite.config.ts` only | `buildRevision(webRoot)` — the deterministic digest over `src/`, `static/`, and the config, tsconfig and lockfile at the root |
 | `@autumnsgrove/shell/conformance` | the app's tests | `shellConformance(policy)` — the house rule as cases |
 
