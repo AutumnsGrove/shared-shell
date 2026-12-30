@@ -23,3 +23,14 @@ jobs:
       - run: pnpm build
       - name: dist/ is in step with src/
         run: git diff --exit-code dist
+
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version: stable
+      - run: test -z "$(gofmt -l webpush)"
+      - run: go vet ./webpush
+      - run: go test -race -shuffle=on -count=1 ./webpush
